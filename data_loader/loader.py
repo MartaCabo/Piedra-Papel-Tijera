@@ -9,31 +9,33 @@ LABELS = {
 }
 
 def load_images_from_folder(folder_path):
-    images = []
+    data = []
     for img_path in folder_path.iterdir():
         if img_path.suffix.lower() in [".jpg", ".jpeg", ".png"]:
             img = Image.open(img_path).convert("RGB")
-            images.append(img)
-    return images
-
+            data.append((img, str(img_path)))  # Guardamos la ruta para identificar el formato después
+    return data
 
 def load_dataset(base_path="data"):
     rock = load_images_from_folder(Path(base_path) / "rock")
     paper = load_images_from_folder(Path(base_path) / "paper")
     scissors = load_images_from_folder(Path(base_path) / "scissors")
+    
+    X, y, rutas = [], [], []
 
-    X, y = [], []
-
-    for img in rock:
-        X.append(np.array(img))
+    for img, ruta in rock:
+        X.append(img)
         y.append(LABELS["rock"])
+        rutas.append(ruta)
 
-    for img in paper:
-        X.append(np.array(img))
+    for img, ruta in paper:
+        X.append(img)
         y.append(LABELS["paper"])
+        rutas.append(ruta)
 
-    for img in scissors:
-        X.append(np.array(img))
+    for img, ruta in scissors:
+        X.append(img)
         y.append(LABELS["scissors"])
+        rutas.append(ruta)
 
-    return np.array(X), np.array(y)
+    return X, np.array(y), rutas

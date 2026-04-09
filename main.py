@@ -2,10 +2,11 @@ import argparse
 from pathlib import Path
 import random
 import os 
+import numpy as np
 
 
 from data_loader.loader import load_dataset
-from data_loader.preprocessing import split_data, normalize_data
+from data_loader.preprocessing import split_data, normalize_data, preprocesar_imagenes, seleccionar_pngs
 from model.architecture import create_RockPaperScissors_model
 from model.train import compile_model, train_model, save_model, load_trained_model
 from game.logic import play_rock_paper_scissors, show_game_result
@@ -17,12 +18,20 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--train", action="store_true", help="Entrenar modelo nuevo")
 args = parser.parse_args()
 
+# Semillas para reproducibilidad
+random.seed(42)
+np.random.seed(42)
 # --- 1. Modelo ---
 if args.train or not os.path.exists(MODEL_PATH):
     print("🔄 Entrenando modelo...")
 
     # Cargar datos
-    X, y = load_dataset("data")
+    X, y, rutas = load_dataset("data")
+    #Preprocesar datos
+    X,y = preprocesar_imagenes(X,y) 
+    #Seleccionar subconjunto de datos entrenamiento
+    X,y = seleccionar_pngs(X, y, rutas,  multiplo = 2)
+    #Dividir y normalizar datos
     X_train, X_val, y_train, y_val = split_data(X, y)
     X_train, X_val = normalize_data(X_train, X_val)
 

@@ -4,6 +4,8 @@ from PIL import Image
 from pathlib import Path
 from matplotlib import pyplot as plt
 
+from data_loader.preprocessing import preprocesar_imagenes
+
 LABELS = ["rock", "paper", "scissors"]
 
 def decide_user_move(pred_probs, labels, threshold=0.10):
@@ -19,17 +21,18 @@ def decide_user_move(pred_probs, labels, threshold=0.10):
 
     return labels[chosen], pred_probs[chosen]
 
-
 def play_rock_paper_scissors(img_path, model, response_images_dir):
+    # 1. Cargar imagen (igual que en dataset)
     img = Image.open(img_path).convert("RGB")
 
-    target_size = model.input_shape[1:3]
-    img = img.resize((target_size[1], target_size[0]))
+    # 2. Usar la MISMA función de preprocesado
+    X, _ = preprocesar_imagenes([img], [0], size=model.input_shape[1:3])
 
-    img_array = np.array(img).astype("float32") / 255.0
-    img_array = np.expand_dims(img_array, axis=0)
+    # 3. Normalizar (igual que en entrenamiento)
+    X = X / 255.0
 
-    pred = model.predict(img_array)
+    # 4. Predicción
+    pred = model.predict(X)
 
     user_move, confidence = decide_user_move(
         pred_probs=pred[0],
@@ -43,6 +46,7 @@ def play_rock_paper_scissors(img_path, model, response_images_dir):
         "scissors": "rock"
     }[user_move]
 
+    # 5. Imagen de respuesta
     response_images_dir = Path(response_images_dir)
     computer_image_path = response_images_dir / f"{computer_move}.png"
     computer_image = Image.open(computer_image_path).convert("RGB")
