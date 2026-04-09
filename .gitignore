@@ -1,0 +1,12 @@
+#Modelos creados
+*.h5
+*.keras
+#Ignorar archivos temporales de Python
+__pycache__/
+*.pyc
+#Ignorar archivos para debugging
+.vscode/
+#Ignorar datos de entrenamiento
+data/rock
+data/paper
+data/scissors
